@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The player's plane sprite from the game, scaled up without smoothing. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="26%">
+    <bitmap
+        android:antialias="false"
+        android:filter="false"
+        android:gravity="fill"
+        android:src="@drawable/aircraft" />
+</inset>
