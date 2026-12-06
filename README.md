@@ -21,3 +21,17 @@ shares the folder with your local network while the server runs) and visit
 `http://<your computer's IP>:8000`.
 
 Ruffle is loaded from unpkg.com, so the page needs an internet connection.
+
+Android app
+-----------
+
+`android/` wraps the same page in a full-screen, landscape Android app with
+Ruffle and the game bundled in, so it plays offline. To build it you need a
+JDK (17+) and the Android SDK:
+
+    android/build-apk.sh
+
+That writes `android/ET-Invasion.apk`. Copy it to your phone and open it to
+install (Android will ask you to allow installing apps from that source). With
+the phone plugged in and USB debugging on, `adb install -r android/ET-Invasion.apk`
+works too.

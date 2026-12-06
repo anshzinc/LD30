@@ -1,0 +1,13 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+
+# Filled in by build-apk.sh (Ruffle, index.html, LD30.swf)
+app/src/main/assets/www/
+
+# Build output copied here by build-apk.sh
+ET-Invasion.apk

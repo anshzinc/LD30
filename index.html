@@ -50,12 +50,15 @@
     bottom: max(14px, env(safe-area-inset-bottom));
   }
   .touch .controls { display: grid; }
-  #pad { left: max(10px, env(safe-area-inset-left)); grid-template: repeat(3, 46px) / repeat(3, 46px); }
+  /* Fixed side margins on purpose: in landscape a phone's camera cutout is
+     reported as a full-height side inset, but the hole itself sits at
+     mid-height, clear of these bottom-corner controls. */
+  #pad { left: 10px; grid-template: repeat(3, 46px) / repeat(3, 46px); }
   #pad .up    { grid-area: 1 / 2; }
   #pad .left  { grid-area: 2 / 1; }
   #pad .right { grid-area: 2 / 3; }
   #pad .down  { grid-area: 3 / 2; }
-  #fire-wrap { right: max(14px, env(safe-area-inset-right)); bottom: max(34px, env(safe-area-inset-bottom)); }
+  #fire-wrap { right: 14px; bottom: max(34px, env(safe-area-inset-bottom)); }
   .controls button {
     all: unset; display: grid; place-items: center; touch-action: none;
     background: rgba(255, 255, 255, .14); color: rgba(255, 255, 255, .85);
@@ -151,6 +154,7 @@
   const root = document.documentElement;
   const frame = document.getElementById("frame");
   const isTouch = matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+  const inApp = / LD30App\b/.test(navigator.userAgent); // the Android app (android/), already fullscreen
   root.classList.toggle("touch", isTouch);
 
   // Scale the fixed-size stage to fit the window (never above 1:1).
@@ -188,18 +192,31 @@
       key, code, keyCode, which: keyCode, bubbles: true, cancelable: true,
     }));
   }
+  // The game polls keys once per frame, so a tap shorter than a frame would be
+  // missed: keep every key down for at least this long.
+  const MIN_HOLD_MS = 60;
   for (const btn of document.querySelectorAll("[data-key]")) {
+    const code = btn.dataset.key;
     const pointers = new Set();
+    let downAt = 0, upTimer = 0;
+    const keyUp = () => { upTimer = 0; btn.classList.remove("held"); sendKey("keyup", code); };
     const press = (e) => {
       e.preventDefault(); // keep focus (and keyboard input) on the game
       if (pointers.has(e.pointerId)) return;
       pointers.add(e.pointerId);
       if (btn.setPointerCapture) btn.setPointerCapture(e.pointerId);
-      if (pointers.size === 1) { btn.classList.add("held"); sendKey("keydown", btn.dataset.key); }
+      if (pointers.size === 1) {
+        if (upTimer) { clearTimeout(upTimer); keyUp(); }
+        btn.classList.add("held");
+        downAt = performance.now();
+        sendKey("keydown", code);
+      }
     };
     const release = (e) => {
       if (!pointers.delete(e.pointerId)) return;
-      if (pointers.size === 0) { btn.classList.remove("held"); sendKey("keyup", btn.dataset.key); }
+      if (pointers.size > 0) return;
+      const wait = MIN_HOLD_MS - (performance.now() - downAt);
+      if (wait > 0) upTimer = setTimeout(keyUp, wait); else keyUp();
     };
     btn.addEventListener("pointerdown", press);
     btn.addEventListener("pointerup", release);
@@ -212,7 +229,7 @@
   }
 
   // Fullscreen + landscape lock (Android Chrome supports both).
-  const canFs = !!(document.fullscreenEnabled && root.requestFullscreen);
+  const canFs = !inApp && !!(document.fullscreenEnabled && root.requestFullscreen);
   root.classList.toggle("can-fs", canFs);
   for (const b of document.querySelectorAll("[data-fullscreen]")) {
     b.classList.toggle("show", canFs);
