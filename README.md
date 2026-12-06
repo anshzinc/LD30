@@ -15,7 +15,10 @@ modern browser through [Ruffle](https://ruffle.rs), a Flash emulator, via
 then open http://localhost:8000. Click **PLAY**, use the arrow keys to fly and
 Space to shoot. Don't hit the ground.
 
-On a phone the page shows on-screen arrow and FIRE buttons; play in landscape.
+On a phone, play in landscape. Put your left thumb anywhere on the left half
+of the screen and drag to fly: a joystick appears under it, and pushing it
+diagonally points the plane (and its guns) at a corner. The FIRE button is
+bottom right; hold it to keep firing.
 To open it from a phone on the same Wi-Fi, leave out `--bind 127.0.0.1` (this
 shares the folder with your local network while the server runs) and visit
 `http://<your computer's IP>:8000`.
